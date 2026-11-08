@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      WESAD_DIR: /tmp/no-wesad      # CI never downloads WESAD; tests use synthetic recordings
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: unit, leakage, guardrail, results-consistency and README-number tests
+        run: python -m pytest -q
+      - name: mutation check (every planted bug must be caught)
+        run: python scripts/mutation_test.py --check

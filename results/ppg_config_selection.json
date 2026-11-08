@@ -1,0 +1,166 @@
+{
+  "dev_subjects": [
+    "S2",
+    "S3"
+  ],
+  "n_ref_windows": 103,
+  "criterion": "share of ECG-valid windows with |dHR|<=5 bpm and |dRMSSD|<=20 ms",
+  "configs": [
+    {
+      "band": [
+        0.5,
+        8.0
+      ],
+      "fiducial": "peak",
+      "refine": false,
+      "score": 0.08737864077669903,
+      "valid_rate": 0.3883495145631068,
+      "hr_mae": 2.262489376624856,
+      "rmssd_mae": 35.9667924941348
+    },
+    {
+      "band": [
+        0.5,
+        8.0
+      ],
+      "fiducial": "peak",
+      "refine": true,
+      "score": 0.08737864077669903,
+      "valid_rate": 0.3883495145631068,
+      "hr_mae": 2.3474404089729553,
+      "rmssd_mae": 34.88979925033807
+    },
+    {
+      "band": [
+        0.5,
+        8.0
+      ],
+      "fiducial": "foot",
+      "refine": false,
+      "score": 0.3300970873786408,
+      "valid_rate": 0.6601941747572816,
+      "hr_mae": 1.7088897858535077,
+      "rmssd_mae": 22.860453405685178
+    },
+    {
+      "band": [
+        0.5,
+        8.0
+      ],
+      "fiducial": "foot",
+      "refine": true,
+      "score": 0.3300970873786408,
+      "valid_rate": 0.6504854368932039,
+      "hr_mae": 1.6514303897384783,
+      "rmssd_mae": 22.38464525855321
+    },
+    {
+      "band": [
+        0.5,
+        3.0
+      ],
+      "fiducial": "peak",
+      "refine": false,
+      "score": 0.11650485436893204,
+      "valid_rate": 0.4563106796116505,
+      "hr_mae": 1.7159932315358835,
+      "rmssd_mae": 34.14759066696966
+    },
+    {
+      "band": [
+        0.5,
+        3.0
+      ],
+      "fiducial": "peak",
+      "refine": true,
+      "score": 0.11650485436893204,
+      "valid_rate": 0.46601941747572817,
+      "hr_mae": 1.742658935112873,
+      "rmssd_mae": 32.13384420871576
+    },
+    {
+      "band": [
+        0.5,
+        3.0
+      ],
+      "fiducial": "foot",
+      "refine": false,
+      "score": 0.32038834951456313,
+      "valid_rate": 0.6504854368932039,
+      "hr_mae": 1.4166524711712183,
+      "rmssd_mae": 22.891295304350926
+    },
+    {
+      "band": [
+        0.5,
+        3.0
+      ],
+      "fiducial": "foot",
+      "refine": true,
+      "score": 0.32038834951456313,
+      "valid_rate": 0.6699029126213593,
+      "hr_mae": 1.4239603663233382,
+      "rmssd_mae": 23.232284533265382
+    },
+    {
+      "band": [
+        0.7,
+        3.5
+      ],
+      "fiducial": "peak",
+      "refine": false,
+      "score": 0.13592233009708737,
+      "valid_rate": 0.42718446601941745,
+      "hr_mae": 2.737127852236888,
+      "rmssd_mae": 34.38330554343673
+    },
+    {
+      "band": [
+        0.7,
+        3.5
+      ],
+      "fiducial": "peak",
+      "refine": true,
+      "score": 0.11650485436893204,
+      "valid_rate": 0.4368932038834951,
+      "hr_mae": 2.9359009192619236,
+      "rmssd_mae": 35.05071762001938
+    },
+    {
+      "band": [
+        0.7,
+        3.5
+      ],
+      "fiducial": "foot",
+      "refine": false,
+      "score": 0.2912621359223301,
+      "valid_rate": 0.7087378640776699,
+      "hr_mae": 2.2661310381502227,
+      "rmssd_mae": 25.823030679654135
+    },
+    {
+      "band": [
+        0.7,
+        3.5
+      ],
+      "fiducial": "foot",
+      "refine": true,
+      "score": 0.30097087378640774,
+      "valid_rate": 0.6893203883495146,
+      "hr_mae": 2.26184747065894,
+      "rmssd_mae": 23.38392853612833
+    }
+  ],
+  "selected": {
+    "band": [
+      0.5,
+      8.0
+    ],
+    "fiducial": "foot",
+    "refine": false,
+    "score": 0.3300970873786408,
+    "valid_rate": 0.6601941747572816,
+    "hr_mae": 1.7088897858535077,
+    "rmssd_mae": 22.860453405685178
+  }
+}

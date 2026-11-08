@@ -1,0 +1,16 @@
+{
+  "n_cases": 40,
+  "n_should_pass": 15,
+  "n_should_fail": 25,
+  "caught": 24,
+  "missed": 1,
+  "false_alarms": 0,
+  "clean_passed": 15,
+  "errors": [
+    {
+      "text": "The model flagged 13 of the 17 windows.",
+      "expected": "fail",
+      "why": "wrong count (known miss: 13 equals |rmssd_change| and the checker does not attribute)"
+    }
+  ]
+}

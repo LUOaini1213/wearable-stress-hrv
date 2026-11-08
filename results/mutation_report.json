@@ -1,0 +1,234 @@
+{
+  "n_mutants": 29,
+  "n_caught": 28,
+  "mutants": [
+    {
+      "file": "wsh/hrv.py",
+      "why": "ectopic-beat rule disabled",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_signals.py::test_clean_ibi_rejects_ectopic_and_implausible"
+      ]
+    },
+    {
+      "file": "wsh/hrv.py",
+      "why": "RMSSD uses differences across a rejected beat",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_signals.py::test_rmssd_skips_pairs_across_rejected_beat - a..."
+      ]
+    },
+    {
+      "file": "wsh/hrv.py",
+      "why": "pNN50 threshold in wrong units",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_signals.py::test_time_domain_hrv_exact_values - assert 100...."
+      ]
+    },
+    {
+      "file": "wsh/hrv.py",
+      "why": "SDNN with population SD",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_signals.py::test_time_domain_hrv_exact_values - assert 24.9..."
+      ]
+    },
+    {
+      "file": "wsh/hrv.py",
+      "why": "coverage rule removed (HRV from fragments)",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_signals.py::test_low_coverage_gives_nan - AssertionError: a..."
+      ]
+    },
+    {
+      "file": "wsh/hrv.py",
+      "why": "LF power integrated over the HF band",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_signals.py::test_lf_hf_sign_follows_modulation_frequency - ..."
+      ]
+    },
+    {
+      "file": "wsh/hrv.py",
+      "why": "LF/HF reported for windows shorter than 2 min",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_signals.py::test_lf_hf_requires_long_window - AssertionErro..."
+      ]
+    },
+    {
+      "file": "wsh/signals.py",
+      "why": "ECG polarity correction removed",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_signals.py::test_ecg_detector_handles_inverted_polarity - a..."
+      ]
+    },
+    {
+      "file": "wsh/signals.py",
+      "why": "PPG foot and peak swapped",
+      "status": "caught",
+      "first_failures": []
+    },
+    {
+      "file": "wsh/signals.py",
+      "why": "ACC left in raw 1/64 g units",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_agreement.py::test_agreement_tables_on_synthetic - KeyError..."
+      ]
+    },
+    {
+      "file": "wsh/features.py",
+      "why": "windows straddling two conditions get a label",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_leakage.py::test_windows_never_straddle_conditions - assert..."
+      ]
+    },
+    {
+      "file": "wsh/features.py",
+      "why": "calibration windows extend past the first 5 min",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_leakage.py::test_evaluation_excludes_calibration_overlap - ..."
+      ]
+    },
+    {
+      "file": "wsh/features.py",
+      "why": "calibration windows also used for evaluation",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_leakage.py::test_evaluation_excludes_calibration_overlap - ..."
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "held-out subject included in training",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_leakage.py::test_fold_model_ignores_held_out_subject[single_feature]"
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "personal baseline computed from all of the subject's windows",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_leakage.py::test_personalisation_uses_only_calibration_windows"
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "calibration windows evaluated",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_classify.py::test_task_frame_labels - assert [0, 1, 0] == [..."
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "ECE errors cancel across bins",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_classify.py::test_ece_overconfident - assert -0.35 == 0.35 ..."
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "single-feature choice ignores negatively associated features",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_leakage.py::test_single_feature_choice_uses_training_rows_only"
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "single-feature choice scores a feature misaligned with the labels",
+      "status": "SURVIVED",
+      "first_failures": []
+    },
+    {
+      "file": "wsh/agreement.py",
+      "why": "wrong repeated-measures divisor",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_agreement.py::test_repeated_measures_sd_balanced_design_matches_anova"
+      ]
+    },
+    {
+      "file": "wsh/agreement.py",
+      "why": "90 % instead of 95 % limits",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_agreement.py::test_bland_altman_basic - assert 0.3990266245..."
+      ]
+    },
+    {
+      "file": "wsh/insights/guardrails.py",
+      "why": "number check accepts wrong rounding",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_guardrails.py::test_evalset_expectations - AssertionError: ..."
+      ]
+    },
+    {
+      "file": "wsh/insights/guardrails.py",
+      "why": "direction check disabled",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_guardrails.py::test_evalset_expectations - AssertionError: ..."
+      ]
+    },
+    {
+      "file": "wsh/insights/guardrails.py",
+      "why": "units ignored by number check",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_guardrails.py::test_evalset_expectations - AssertionError: ..."
+      ]
+    },
+    {
+      "file": "wsh/insights/guardrails.py",
+      "why": "disclaimer stripping swallows claims",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_guardrails.py::test_disclaimer_stripping_is_local[Talk to a doctor about your arrhythmia.]"
+      ]
+    },
+    {
+      "file": "wsh/insights/guardrails.py",
+      "why": "treatment claims no longer filtered",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_guardrails.py::test_evalset_expectations - AssertionError: ..."
+      ]
+    },
+    {
+      "file": "wsh/insights/llm.py",
+      "why": "failing text shown to the user",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_guardrails.py::test_all_attempts_fail_uses_fallback - asser..."
+      ]
+    },
+    {
+      "file": "wsh/report.py",
+      "why": "README percentages not scaled",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_readme_numbers.py::test_rendered_from_results[README.md] - ..."
+      ]
+    },
+    {
+      "file": "wsh/report.py",
+      "why": "README numbers truncated",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_readme_numbers.py::test_rendered_from_results[README.md] - ..."
+      ]
+    }
+  ]
+}

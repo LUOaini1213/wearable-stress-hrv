@@ -1,0 +1,24 @@
+{
+  "source": "https://uni-siegen.sciebo.de/s/HGdUkoNlW1Ub0Gx/download",
+  "zip_sha256": "5e15d2606adf16d819ba535c1786d92e94bae5ff5392f7ae01fb63f9938fd71c",
+  "zip_bytes": 2249444501,
+  "n_files_extracted": 46,
+  "pickles": [
+    "WESAD/S10/S10.pkl",
+    "WESAD/S11/S11.pkl",
+    "WESAD/S13/S13.pkl",
+    "WESAD/S14/S14.pkl",
+    "WESAD/S15/S15.pkl",
+    "WESAD/S16/S16.pkl",
+    "WESAD/S17/S17.pkl",
+    "WESAD/S2/S2.pkl",
+    "WESAD/S3/S3.pkl",
+    "WESAD/S4/S4.pkl",
+    "WESAD/S5/S5.pkl",
+    "WESAD/S6/S6.pkl",
+    "WESAD/S7/S7.pkl",
+    "WESAD/S8/S8.pkl",
+    "WESAD/S9/S9.pkl"
+  ],
+  "fetched_utc": "2026-11-06"
+}

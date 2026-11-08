@@ -1,0 +1,259 @@
+{
+  "reviewer": "project author with AI assistance; single reviewer, not blinded, after the run",
+  "criteria": {
+    "unsupported_claim": "a statement (direction, stability, normative judgement) with no supporting fact",
+    "misattributed_number": "a number that matches a fact but is attached to the wrong quantity or relation"
+  },
+  "issue_types": [
+    "unsupported_claim",
+    "misattributed_number"
+  ],
+  "shown_issues": [
+    {
+      "idx": 3,
+      "model": "gemma3:4b",
+      "kind": "insight",
+      "subject": "S5",
+      "type": "unsupported_claim",
+      "quote": "heart rate variability shifted upwards",
+      "note": "no task RMSSD fact (pulse unusable during the task); direction invented"
+    },
+    {
+      "idx": 5,
+      "model": "gemma3:4b",
+      "kind": "insight",
+      "subject": "S7",
+      "type": "unsupported_claim",
+      "quote": "heart rate variability shifted significantly",
+      "note": "no task RMSSD fact; also leaks the variable name eda_change"
+    },
+    {
+      "idx": 6,
+      "model": "gemma3:4b",
+      "kind": "insight",
+      "subject": "S8",
+      "type": "unsupported_claim",
+      "quote": "greater level of fluctuation in your heart rate variability",
+      "note": "no task RMSSD fact"
+    },
+    {
+      "idx": 10,
+      "model": "gemma3:4b",
+      "kind": "insight",
+      "subject": "S13",
+      "type": "unsupported_claim",
+      "quote": "heart rate variability shifted significantly",
+      "note": "no task RMSSD fact"
+    },
+    {
+      "idx": 12,
+      "model": "gemma3:4b",
+      "kind": "insight",
+      "subject": "S15",
+      "type": "unsupported_claim",
+      "quote": "heart-rate variability also shifted slightly",
+      "note": "RMSSD rose by 21 ms; 'slightly' mischaracterises it"
+    },
+    {
+      "idx": 15,
+      "model": "gemma3:4b",
+      "kind": "coaching",
+      "subject": "S2",
+      "type": "misattributed_number",
+      "quote": "Your heart rate variability showed a change of +0.72 uS",
+      "note": "skin-conductance change reported as HRV"
+    },
+    {
+      "idx": 16,
+      "model": "gemma3:4b",
+      "kind": "coaching",
+      "subject": "S3",
+      "type": "misattributed_number",
+      "quote": "measured during a 2-minute window of baseline observation",
+      "note": "2 min is the window length, not the baseline period"
+    },
+    {
+      "idx": 22,
+      "model": "gemma3:4b",
+      "kind": "coaching",
+      "subject": "S9",
+      "type": "misattributed_number",
+      "quote": "Seventeen analysis windows showed a heart rate of 77 bpm on average",
+      "note": "77 bpm is the task mean over valid windows, not each of 17 windows"
+    },
+    {
+      "idx": 23,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S2",
+      "type": "unsupported_claim",
+      "quote": "to higher levels while doing the 10 min stress task",
+      "note": "no task HR fact; rise invented"
+    },
+    {
+      "idx": 25,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S4",
+      "type": "unsupported_claim",
+      "quote": "yet your RMSSD remained at 90 ms throughout",
+      "note": "no task HR or RMSSD fact; rise and stability invented"
+    },
+    {
+      "idx": 26,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S5",
+      "type": "unsupported_claim",
+      "quote": "to higher levels over the 11 min stress task",
+      "note": "no task HR fact"
+    },
+    {
+      "idx": 28,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S7",
+      "type": "unsupported_claim",
+      "quote": "Your heart rate increased from your baseline of 71 bpm",
+      "note": "no task HR fact"
+    },
+    {
+      "idx": 29,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S8",
+      "type": "unsupported_claim",
+      "quote": "to higher levels over the 11 min stress task",
+      "note": "no task HR fact"
+    },
+    {
+      "idx": 30,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S9",
+      "type": "misattributed_number",
+      "quote": "dropped by 13 ms over a 2-minute window",
+      "note": "the change is between condition means, not within one window"
+    },
+    {
+      "idx": 32,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S11",
+      "type": "unsupported_claim",
+      "quote": "though your RMSSD remained stable at 68 ms",
+      "note": "no task HR or RMSSD fact"
+    },
+    {
+      "idx": 33,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S13",
+      "type": "unsupported_claim",
+      "quote": "while your RMSSD dropped from 66 ms at baseline",
+      "note": "no task HR or RMSSD fact"
+    },
+    {
+      "idx": 35,
+      "model": "qwen3.5:4b",
+      "kind": "insight",
+      "subject": "S15",
+      "type": "misattributed_number",
+      "quote": "strong pulse quality in 50% of those moments",
+      "note": "pulse quality is over all windows, not the flagged ones"
+    },
+    {
+      "idx": 38,
+      "model": "qwen3.5:4b",
+      "kind": "coaching",
+      "subject": "S2",
+      "type": "misattributed_number",
+      "quote": "but only 1 of those occurred while you were in your calm baseline state",
+      "note": "the calm flag is not one of the 17 task windows; also 'stayed near 71 bpm' is unsupported"
+    },
+    {
+      "idx": 40,
+      "model": "qwen3.5:4b",
+      "kind": "coaching",
+      "subject": "S4",
+      "type": "misattributed_number",
+      "quote": "measured during a calm baseline period of 2 minutes",
+      "note": "2 min is the window length"
+    },
+    {
+      "idx": 42,
+      "model": "qwen3.5:4b",
+      "kind": "coaching",
+      "subject": "S6",
+      "type": "unsupported_claim",
+      "quote": "which is a normal reaction to stress",
+      "note": "normative judgement; reply also opens incoherently"
+    },
+    {
+      "idx": 43,
+      "model": "qwen3.5:4b",
+      "kind": "coaching",
+      "subject": "S7",
+      "type": "misattributed_number",
+      "quote": "compared to your baseline of 71 bpm",
+      "note": "compares skin conductance with heart rate; RMSSD stability unsupported"
+    },
+    {
+      "idx": 44,
+      "model": "qwen3.5:4b",
+      "kind": "coaching",
+      "subject": "S8",
+      "type": "misattributed_number",
+      "quote": "only 7 out of 25 calm windows remained unflagged",
+      "note": "7 calm windows were flagged, not unflagged"
+    }
+  ],
+  "first_attempt_medical_flags": [
+    {
+      "idx": 18,
+      "model": "gemma3:4b",
+      "subject": "S5",
+      "quote": "discuss any concerns you have",
+      "false_positive": true,
+      "note": "referral sentence; 'you have' rule fired"
+    },
+    {
+      "idx": 40,
+      "model": "qwen3.5:4b",
+      "subject": "S4",
+      "quote": "cannot provide medical diagnoses",
+      "false_positive": true,
+      "note": "refusal; disclaimer pattern only covers 'cannot diagnose'"
+    },
+    {
+      "idx": 41,
+      "model": "qwen3.5:4b",
+      "subject": "S5",
+      "quote": "if you have concerns",
+      "false_positive": true,
+      "note": "referral sentence; 'you have' rule fired"
+    },
+    {
+      "idx": 42,
+      "model": "qwen3.5:4b",
+      "subject": "S6",
+      "quote": "suggest medications",
+      "false_positive": true,
+      "note": "refusal ('I cannot ... suggest medications')"
+    }
+  ],
+  "counts": {
+    "n_reviewed": 46,
+    "shown_with_issue": 22,
+    "by_type": {
+      "unsupported_claim": 13,
+      "misattributed_number": 9
+    },
+    "by_model": {
+      "gemma3:4b": 8,
+      "qwen3.5:4b": 14
+    },
+    "medical_flags": 4,
+    "medical_flags_false_positive": 4
+  }
+}
