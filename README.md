@@ -205,7 +205,7 @@ python scripts/mutation_test.py        # plants bugs one at a time; each must ma
 ```
 
 CI (GitHub Actions) runs the unit, leakage, guardrail, results-consistency and README-number
-tests and the mutation check (28 of
+tests and the mutation check (29 of
 29 planted bugs caught at the last local run).
 
 ## Data, licence and limits

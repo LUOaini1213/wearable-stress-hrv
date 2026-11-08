@@ -285,7 +285,7 @@ and the run repeated with the same seeds.
 Code, synthetic test data, CI configuration and every result file are in the repository (MIT
 licence for the code). The data are fetched by `scripts/fetch_wesad.py`; the pipeline is
 `run_all.py`. CI runs all tests on synthetic recordings plus a mutation check in which
-28 of 29 deliberately planted
+29 of 29 deliberately planted
 bugs each made at least one test fail.
 
 ## References

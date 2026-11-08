@@ -1,6 +1,6 @@
 {
   "n_mutants": 29,
-  "n_caught": 28,
+  "n_caught": 29,
   "mutants": [
     {
       "file": "wsh/hrv.py",
@@ -147,8 +147,10 @@
     {
       "file": "wsh/classify.py",
       "why": "single-feature choice scores a feature misaligned with the labels",
-      "status": "SURVIVED",
-      "first_failures": []
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_leakage.py::test_single_feature_choice_uses_training_rows_only"
+      ]
     },
     {
       "file": "wsh/agreement.py",
