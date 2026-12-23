@@ -137,6 +137,20 @@ def signal_loss_rule(d: pd.DataFrame) -> pd.DataFrame:
                          "pred": lost, "p0": 1.0 - lost, "p1": lost.astype(float)})
 
 
+def clock_rule(d: pd.DataFrame) -> pd.DataFrame:
+    """Trivial binary baseline that sees no sensor: call a window stress when it starts later
+    than a fixed time into the recording. The threshold comes from the other subjects (LOSO).
+    The baseline is always recorded first, so this shows how far time alone separates the labels."""
+    t, y, g = (d[c].to_numpy() for c in ("t_start", "y", "subject"))
+    pred = np.zeros(len(d), int)
+    for _, tr, te in loso_splits(g):
+        cand = np.unique(t[tr])
+        acc = [balanced_accuracy_score(y[tr], (t[tr] > c).astype(int)) for c in cand]
+        pred[te] = t[te] > cand[int(np.argmax(acc))]
+    return pd.DataFrame({"subject": d["subject"], "t_start": d["t_start"], "y": d["y"],
+                         "pred": pred, "p0": 1.0 - pred, "p1": pred.astype(float)})
+
+
 def f1_gain_ci(a: pd.DataFrame, b: pd.DataFrame, n_boot: int = 5000) -> dict:
     """Pooled binary macro-F1 of `a` minus `b` with a 95 % percentile bootstrap interval that
     resamples subjects (windows of one subject are not independent)."""

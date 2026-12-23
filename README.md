@@ -13,10 +13,11 @@ dataset (15 subjects, Empatica E4 wrist device + RespiBAN chest ECG), plus a sma
   0.937 with a 5-min personal baseline. **A rule that only asks "was
   the pulse signal lost?" scores 0.876**, and with 15 subjects
   no all-feature model is reliably better than it.
-- 22 of 46 LLM
-  texts that passed every check still had a problem when read by hand.
-- Main limits: 15 young adults, one lab session each, and the baseline always comes first, so
-  the scores do not separate stress from drift over the session.
+- All 46 short texts from the language-model layer passed every
+  check, yet 22 still had a problem when read by hand.
+- Main limits: 15 young adults, one lab session each, and the baseline always comes first. A rule
+  that only looks at the recording clock scores 0.983, so none of these scores
+  separate stress from time in the session.
 
 > **What this is.** An independent personal project (November 2026), built with an AI
 > coding assistant and checked by running it. Not affiliated with Empatica or the WESAD
@@ -102,6 +103,7 @@ features only. Hyper-parameters fixed in advance, no tuning.
 |---|---|---|---|---|---|---|
 | binary | - | majority class | 0.367 | 0.500 | - | - |
 | binary | - | rule: no valid wrist HR = stress | 0.876 | 0.872 | - | 0.87, 0.50 |
+| binary | - | rule: late in the recording = stress | 0.983 | 0.985 | - | 0.98, 0.74 |
 | binary | population | best single feature | 0.457 | 0.475 | 0.652 | 0.42, 0.00 |
 | binary | population | logistic regression | 0.861 | 0.865 | 0.917 | 0.84, 0.30 |
 | binary | population | gradient boosting | 0.867 | 0.871 | 0.952 | 0.84, 0.31 |
@@ -129,11 +131,15 @@ features only. Hyper-parameters fixed in advance, no tuning.
   gradient boosting). The clean test uses no pulse or motion input at all: skin conductance
   and temperature alone give 0.933 in
   the same setting (0.916 without the
-  personal baseline), so the personal score does not depend on the shortcut. Skin conductance
-  alone gives 0.857. Both signals also drift
-  over a session, and the baseline always comes first.
+  personal baseline), so a similar score can be reached without the shortcut. Skin conductance
+  alone gives 0.857.
+- **The clock alone does better than any model.** The baseline is always recorded first. Calling a
+  window "stress" when it starts later than a fixed time, with the time chosen on the other 14
+  subjects and no sensor used, gives macro-F1 0.983. The models do not see
+  the clock, but skin conductance and temperature can drift over a session, so they may partly read
+  time. This dataset cannot tell the two apart.
 - **A 5-min personal baseline helps gradient boosting, but the interval only just excludes
-  zero**:   +0.07 (95% CI +0.00 to +0.16)
+  zero**: +0.070 (95% CI 0.005 to 0.158)
   in macro-F1; for logistic regression
   +0.06 (95% CI -0.01 to +0.13).
 - **"Best single feature" is a weak baseline.** The feature is chosen on windows where it exists,
@@ -234,8 +240,8 @@ python scripts/mutation_test.py        # plants bugs one at a time; each must ma
 ```
 
 CI (GitHub Actions) runs the unit, leakage, guardrail, results-consistency and README-number
-tests and the mutation check (31 of
-31 planted bugs caught at the last local run).
+tests and the mutation check (32 of
+32 planted bugs caught at the last local run).
 
 ## Data, licence and limits
 

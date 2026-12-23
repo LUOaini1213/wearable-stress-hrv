@@ -1,6 +1,6 @@
 {
-  "n_mutants": 31,
-  "n_caught": 31,
+  "n_mutants": 32,
+  "n_caught": 32,
   "mutants": [
     {
       "file": "wsh/hrv.py",
@@ -158,6 +158,14 @@
       "status": "caught",
       "first_failures": [
         "FAILED tests/test_classify.py::test_signal_loss_rule_and_gain_interval - asse..."
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "clock rule takes its thresholds from the held-out subject",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_classify.py::test_clock_rule_takes_its_threshold_from_the_other_subjects"
       ]
     },
     {

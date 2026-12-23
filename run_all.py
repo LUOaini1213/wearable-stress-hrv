@@ -20,8 +20,8 @@ from sklearn.metrics import f1_score
 
 from wsh import config as C
 from wsh.agreement import agreement_tables, motion_bin, quality_gate
-from wsh.classify import (MODELS, TASKS, f1_gain_ci, personalize, random_kfold, run_loso,
-                          signal_loss_rule, summarize, task_frame)
+from wsh.classify import (MODELS, TASKS, clock_rule, f1_gain_ci, personalize, random_kfold,
+                          run_loso, signal_loss_rule, summarize, task_frame)
 from wsh.features import FEATURE_GROUPS, window_table
 from wsh.insights.evalset import run_evalset
 from wsh.insights.guardrails import check_all
@@ -101,6 +101,8 @@ def stage_classification(df: pd.DataFrame) -> dict:
         "gain_personal_over_population": {
             m: f1_gain_ci(by_key[f"binary|wrist_all|personal|{m}"],
                           by_key[f"binary|wrist_all|population|{m}"]) for m in ("logreg", "gbm")}}
+    # the baseline always comes first: how far does the clock alone get?
+    summ["_clock_rule"] = summarize(clock_rule(d), "binary")
     # leakage demonstration: window-level shuffled 5-fold vs LOSO, same model and features
     leak = {}
     for task in TASKS:

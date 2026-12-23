@@ -9881,6 +9881,125 @@
       }
     }
   },
+  "_clock_rule": {
+    "n_windows": 649,
+    "n_subjects": 15,
+    "macro_f1": 0.9826876674790537,
+    "balanced_acc": 0.9854111405835544,
+    "per_subject": {
+      "S10": {
+        "n": 45,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S11": {
+        "n": 45,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S13": {
+        "n": 44,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S14": {
+        "n": 44,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S15": {
+        "n": 44,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S16": {
+        "n": 43,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S17": {
+        "n": 45,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S2": {
+        "n": 41,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S3": {
+        "n": 42,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S4": {
+        "n": 42,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S5": {
+        "n": 43,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S6": {
+        "n": 43,
+        "macro_f1": 0.7419530823786143,
+        "balanced_acc": 0.78,
+        "auroc": 0.78
+      },
+      "S7": {
+        "n": 42,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S8": {
+        "n": 44,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      },
+      "S9": {
+        "n": 42,
+        "macro_f1": 1.0,
+        "balanced_acc": 1.0,
+        "auroc": 1.0
+      }
+    },
+    "subject_f1_mean": 0.9827968721585744,
+    "subject_f1_sd": 0.06662742763251893,
+    "subject_f1_min": 0.7419530823786143,
+    "subject_f1_min_id": "S6",
+    "auroc": 0.9854111405835544,
+    "brier": 0.01694915254237288,
+    "ece": 0.016949152542372906,
+    "reliability": [
+      {
+        "bin": 0,
+        "n": 366,
+        "mean_p": 0.0,
+        "frac": 0.0
+      },
+      {
+        "bin": 9,
+        "n": 283,
+        "mean_p": 1.0,
+        "frac": 0.9611307420494699
+      }
+    ]
+  },
   "_leakage_demo": {
     "binary": {
       "random_kfold_macro_f1": 0.9952556745495085,

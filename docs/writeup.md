@@ -27,8 +27,8 @@ stress task. Baseline-vs-stress detection reaches a macro-F1 of
 0.937 with a 5-minute personal
 baseline, but a rule that calls every window without a valid wrist heart rate "stress" reaches
 0.876, and with 15 subjects no all-feature model is reliably better
-than that rule; because the baseline always comes first, the scores also do not separate stress from
-drift over the session. In the language-model layer, 0 of
+than that rule; because the baseline always comes first, a rule that sees only the recording clock
+reaches 0.983, so the scores do not separate stress from time in the session. In the language-model layer, 0 of
 46 texts shown to the user failed a check;
 1 model outputs were replaced by a template after failing
 the checks and their retries.
@@ -198,8 +198,15 @@ Difference in pooled macro-F1, model minus rule, with a 95% bootstrap interval o
 
 All four intervals include zero. Removing the coverage and motion columns does not remove this
 shortcut, because the pulse features are missing exactly when the coverage rule fails; only the
-EDA and EDA-and-temperature columns are free of it. The EDA-and-temperature column shows that the
-personal score does not depend on the shortcut, but both signals also drift over a session.
+EDA and EDA-and-temperature columns are free of it. The EDA-and-temperature column shows that a
+similar personal score can be reached without the shortcut.
+
+**Clock rule.** The baseline is always recorded first. A rule that calls a window stress when it
+starts later than a fixed time into the recording, with the time chosen on the other 14 subjects and
+no sensor used, scores macro-F1 0.983 (balanced accuracy
+0.985), higher than any model. The models are not given the clock, but skin
+conductance and temperature can drift over a session, so they may partly read time. WESAD cannot tell
+the two apart. This rule was also added after the models were run.
 
 Per held-out subject, binary, all wrist features, macro-F1:
 
@@ -307,7 +314,7 @@ and the run repeated with the same seeds.
 Code, synthetic test data, CI configuration and every result file are in the repository (MIT
 licence for the code). The data are fetched by `scripts/fetch_wesad.py`; the pipeline is
 `run_all.py`. CI runs all tests on synthetic recordings plus a mutation check in which
-31 of 31 deliberately planted
+32 of 32 deliberately planted
 bugs each made at least one test fail.
 
 ## References

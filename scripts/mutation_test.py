@@ -60,6 +60,8 @@ MUTATIONS = [
      "single-feature choice scores a feature misaligned with the labels"),
     ("wsh/classify.py", 'lost = d["ppg_hr"].isna()', 'lost = d["ppg_hr"].notna()',
      "signal-loss rule inverted"),
+    ("wsh/classify.py", "cand = np.unique(t[tr])", "cand = np.unique(t[te])",
+     "clock rule takes its thresholds from the held-out subject"),
     ("wsh/classify.py", "C.SEED).integers(0, len(subs), (n_boot, len(subs)))",
      "C.SEED).integers(0, 1, (n_boot, len(subs)))", "bootstrap draws one subject only"),
     ("wsh/agreement.py", "divisor = (n ** 2 - (m ** 2).sum()) / ((k - 1) * n)",

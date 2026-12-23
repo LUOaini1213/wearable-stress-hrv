@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from wsh.classify import (ece, f1_gain_ci, reliability, run_loso, signal_loss_rule, summarize,
+from wsh.classify import (clock_rule, ece, f1_gain_ci, reliability, run_loso, signal_loss_rule, summarize,
                           task_frame)
 from wsh.features import FEATURE_GROUPS
 
@@ -65,6 +65,16 @@ def test_signal_loss_rule_and_gain_interval():
     g = f1_gain_ci(r, worse, 500)
     assert g["diff"] == pytest.approx(1 - (6 / 7 + 4 / 5) / 2)
     assert g["ci_low"] == 0.0 and g["ci_high"] > g["diff"]
+
+
+def test_clock_rule_takes_its_threshold_from_the_other_subjects():
+    d = pd.DataFrame({"subject": np.repeat(["A", "B", "C"], 4),
+                      "t_start": [0, 1, 2, 3, 0, 1, 2, 3, 10, 11, 12, 13],
+                      "y": [0, 0, 1, 1] * 3})
+    p = clock_rule(d)
+    # C starts late: a threshold learned on A and B calls all of C stress
+    assert p.loc[p["subject"] == "C", "pred"].tolist() == [1, 1, 1, 1]
+    assert p.loc[p["subject"] == "A", "pred"].tolist() == [0, 0, 1, 1]
 
 
 def test_summarize_per_subject_metrics():

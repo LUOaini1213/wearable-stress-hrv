@@ -113,6 +113,21 @@ def test_signal_loss_rule_recomputed():
     assert m["logreg"]["ci_low"] < 0
 
 
+def test_clock_rule_recomputed():
+    w = WIN[WIN["label"].isin([1, 2]) & ~WIN["overlaps_calib"]]
+    y, pred = (w["label"] == 2).astype(int), pd.Series(0, index=w.index)
+    for s in w["subject"].unique():
+        tr = w["subject"] != s
+        cand = sorted(w.loc[tr, "t_start"].unique())
+        score = [(w.loc[tr & (y == 1), "t_start"] > c).mean()
+                 + (w.loc[tr & (y == 0), "t_start"] <= c).mean() for c in cand]
+        pred[~tr] = (w.loc[~tr, "t_start"] > cand[int(np.argmax(np.round(score, 9)))]).astype(int)
+    f1 = f1_score(y, pred, average="macro")
+    assert CLS["_clock_rule"]["macro_f1"] == pytest.approx(f1, abs=1e-9)
+    # the README says that the clock scores higher than every sensor model
+    assert f1 > max(CLS[k]["macro_f1"] for k in KEYS if k.startswith("binary"))
+
+
 def test_class_counts():
     for task, labs in (("binary", [1, 2]), ("three_class", [1, 2, 3])):
         n = WIN[WIN["label"].isin(labs) & ~WIN["overlaps_calib"]].shape[0]
