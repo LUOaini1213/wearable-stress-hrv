@@ -71,7 +71,7 @@ KEYS = [k for k in CLS if not k.startswith("_")]
 
 
 def test_all_settings_present():
-    assert len(KEYS) == 2 * 4 * 2 * 4
+    assert len(KEYS) == 2 * 5 * 2 * 4
     assert set(PRED["key"]) == set(KEYS)
 
 
@@ -93,6 +93,39 @@ def test_classification_metrics_recomputed(key):
         assert s["brier"] == pytest.approx(np.mean((p["p1"] - p["y"]) ** 2), abs=1e-4)
     # each subject appears only in its own test fold, once per window
     assert not p.duplicated(["subject", "t_start"]).any()
+
+
+def test_signal_loss_rule_recomputed():
+    w = WIN[WIN["label"].isin([1, 2]) & ~WIN["overlaps_calib"]]
+    y, lost = (w["label"] == 2).astype(int), w["ppg_hr"].isna().astype(int)
+    s = CLS["_signal_loss"]
+    assert s["rule"]["macro_f1"] == pytest.approx(f1_score(y, lost, average="macro"), abs=1e-9)
+    assert s["rule"]["balanced_acc"] == pytest.approx(balanced_accuracy_score(y, lost), abs=1e-9)
+    assert s["lost_share"]["stress"] == pytest.approx(lost[y == 1].mean(), abs=1e-12)
+    assert s["lost_share"]["baseline"] == pytest.approx(lost[y == 0].mean(), abs=1e-12)
+    # the README says that every interval of model minus rule includes zero
+    for k, g in s["gain_over_rule"].items():
+        assert g["diff"] == pytest.approx(
+            CLS[f"binary|wrist_all|{k}"]["macro_f1"] - s["rule"]["macro_f1"], abs=1e-9)
+        assert g["ci_low"] < 0 < g["ci_high"], k
+    m = s["gain_personal_over_population"]
+    assert m["gbm"]["ci_low"] > 0
+    assert m["logreg"]["ci_low"] < 0
+
+
+def test_clock_rule_recomputed():
+    w = WIN[WIN["label"].isin([1, 2]) & ~WIN["overlaps_calib"]]
+    y, pred = (w["label"] == 2).astype(int), pd.Series(0, index=w.index)
+    for s in w["subject"].unique():
+        tr = w["subject"] != s
+        cand = sorted(w.loc[tr, "t_start"].unique())
+        score = [(w.loc[tr & (y == 1), "t_start"] > c).mean()
+                 + (w.loc[tr & (y == 0), "t_start"] <= c).mean() for c in cand]
+        pred[~tr] = (w.loc[~tr, "t_start"] > cand[int(np.argmax(np.round(score, 9)))]).astype(int)
+    f1 = f1_score(y, pred, average="macro")
+    assert CLS["_clock_rule"]["macro_f1"] == pytest.approx(f1, abs=1e-9)
+    # the README says that the clock scores higher than every sensor model
+    assert f1 > max(CLS[k]["macro_f1"] for k in KEYS if k.startswith("binary"))
 
 
 def test_class_counts():

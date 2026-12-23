@@ -129,6 +129,49 @@ def random_kfold(df: pd.DataFrame, feats: list[str], model: str, task: str, k: i
     return pd.DataFrame({"subject": df["subject"], "y": y, "pred": pred})
 
 
+def signal_loss_rule(d: pd.DataFrame) -> pd.DataFrame:
+    """Trivial binary baseline with nothing fitted and no physiology: call a window stress when
+    the wrist gave no valid heart rate."""
+    lost = d["ppg_hr"].isna().to_numpy().astype(int)
+    return pd.DataFrame({"subject": d["subject"], "t_start": d["t_start"], "y": d["y"],
+                         "pred": lost, "p0": 1.0 - lost, "p1": lost.astype(float)})
+
+
+def clock_rule(d: pd.DataFrame) -> pd.DataFrame:
+    """Trivial binary baseline that sees no sensor: call a window stress when it starts later
+    than a fixed time into the recording. The threshold comes from the other subjects (LOSO).
+    The baseline is always recorded first, so this shows how far time alone separates the labels."""
+    t, y, g = (d[c].to_numpy() for c in ("t_start", "y", "subject"))
+    pred = np.zeros(len(d), int)
+    for _, tr, te in loso_splits(g):
+        cand = np.unique(t[tr])
+        acc = [balanced_accuracy_score(y[tr], (t[tr] > c).astype(int)) for c in cand]
+        pred[te] = t[te] > cand[int(np.argmax(acc))]
+    return pd.DataFrame({"subject": d["subject"], "t_start": d["t_start"], "y": d["y"],
+                         "pred": pred, "p0": 1.0 - pred, "p1": pred.astype(float)})
+
+
+def f1_gain_ci(a: pd.DataFrame, b: pd.DataFrame, n_boot: int = 5000) -> dict:
+    """Pooled binary macro-F1 of `a` minus `b` with a 95 % percentile bootstrap interval that
+    resamples subjects (windows of one subject are not independent)."""
+    subs = sorted(a["subject"].unique())
+
+    def counts(p):  # per subject: tp, fp, fn, tn
+        y, h, s = p["y"].to_numpy(), p["pred"].to_numpy(), p["subject"].to_numpy()
+        return np.array([[np.sum((s == u) & (y == i) & (h == j))
+                          for i, j in ((1, 1), (0, 1), (1, 0), (0, 0))] for u in subs], float)
+
+    def macro(c):
+        tp, fp, fn, tn = np.moveaxis(c, -1, 0)
+        return tp / (2 * tp + fp + fn) + tn / (2 * tn + fp + fn)
+
+    ca, cb = counts(a), counts(b)
+    idx = np.random.default_rng(C.SEED).integers(0, len(subs), (n_boot, len(subs)))
+    lo, hi = np.percentile(macro(ca[idx].sum(axis=1)) - macro(cb[idx].sum(axis=1)), [2.5, 97.5])
+    return {"diff": float(macro(ca.sum(axis=0)) - macro(cb.sum(axis=0))),
+            "ci_low": float(lo), "ci_high": float(hi)}
+
+
 # ----------------------------------------------------------------------------------- metrics
 def ece(prob_pos_or_top: np.ndarray, correct: np.ndarray, n_bins: int = 10) -> float:
     """Expected calibration error with equal-width bins."""

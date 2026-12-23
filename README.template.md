@@ -2,10 +2,25 @@
 
 Wrist-sensor processing, reference validation and stress detection on the public **WESAD**
 dataset (15 subjects, Empatica E4 wrist device + RespiBAN chest ECG), plus a small
-**local-LLM wellness-insight layer** whose every sentence passes deterministic guardrails.
+**local-LLM wellness-insight layer** behind deterministic number and medical-claim checks.
 
-> **What this is.** An independent personal portfolio project (November 2026), built with an AI
-> coding assistant and checked by running it. Not affiliated with Actxa, Empatica or the WESAD
+**What was found**
+
+- Wrist heart rate differs from the ECG by {{agreement.json:all/overall/hr/mae#f2}} bpm on average
+  (MAE) when it is valid, but it is valid in only {{agreement.json:all/by_condition/stress/ppg_valid_rate#pct0}}% of
+  stress-task windows. Wrist RMSSD reads {{agreement.json:all/overall/rmssd/bias#f1}} ms too high.
+- Baseline vs stress on unseen subjects: macro-F1 {{classification.json:binary|wrist_all|population|gbm/macro_f1#f3}}, or
+  {{classification.json:binary|wrist_all|personal|gbm/macro_f1#f3}} with a 5-min personal baseline. **A rule that only asks "was
+  the pulse signal lost?" scores {{classification.json:_signal_loss/rule/macro_f1#f3}}**, and with 15 subjects
+  no all-feature model is reliably better than it.
+- All {{llm_review.json:counts/n_reviewed#d0}} short texts from the language-model layer passed every
+  check, yet {{llm_review.json:counts/shown_with_issue#d0}} still had a problem when read by hand.
+- Main limits: 15 young adults, one lab session each, and the baseline always comes first. A rule
+  that only looks at the recording clock scores {{classification.json:_clock_rule/macro_f1#f3}}, so none of these scores
+  separate stress from time in the session.
+
+> **What this is.** An independent personal project (November 2026), built with an AI
+> coding assistant and checked by running it. Not affiliated with Empatica or the WESAD
 > authors. **Not a medical device and not medical advice**: nothing here diagnoses anything.
 > Every result number in this README is a placeholder filled from `results/` by `run_all.py`;
 > `tests/test_readme_numbers.py` re-reads this file and checks each number against those files,
@@ -72,7 +87,7 @@ talking) the wrist gave a valid HR in only
 HR error there was {{agreement.json:all/by_condition/stress/mae#f2}} bpm. A simple motion gate
 (report only windows with motion share up to 0.10) lowers the HR MAE from
 {{agreement.json:gates/1/mae_all#f2}} to {{agreement.json:gates/1/mae_gated#f2}} bpm but keeps
-only {{agreement.json:gates/1/kept_frac#pct0}}% of the windows.
+only {{agreement.json:gates/1/kept_frac#pct0}}% of the windows that had a valid wrist HR.
 
 ![Agreement by motion](figures/agreement_by_motion.png)
 
@@ -87,6 +102,8 @@ features only. Hyper-parameters fixed in advance, no tuning.
 | Task | Features | Model | Macro-F1 | Balanced acc. | AUROC | Per-subject F1 (mean, worst) |
 |---|---|---|---|---|---|---|
 | binary | - | majority class | {{classification.json:binary|wrist_all|population|majority/macro_f1#f3}} | {{classification.json:binary|wrist_all|population|majority/balanced_acc#f3}} | - | - |
+| binary | - | rule: no valid wrist HR = stress | {{classification.json:_signal_loss/rule/macro_f1#f3}} | {{classification.json:_signal_loss/rule/balanced_acc#f3}} | - | {{classification.json:_signal_loss/rule/subject_f1_mean#f2}}, {{classification.json:_signal_loss/rule/subject_f1_min#f2}} |
+| binary | - | rule: late in the recording = stress | {{classification.json:_clock_rule/macro_f1#f3}} | {{classification.json:_clock_rule/balanced_acc#f3}} | - | {{classification.json:_clock_rule/subject_f1_mean#f2}}, {{classification.json:_clock_rule/subject_f1_min#f2}} |
 | binary | population | best single feature | {{classification.json:binary|wrist_all|population|single_feature/macro_f1#f3}} | {{classification.json:binary|wrist_all|population|single_feature/balanced_acc#f3}} | {{classification.json:binary|wrist_all|population|single_feature/auroc#f3}} | {{classification.json:binary|wrist_all|population|single_feature/subject_f1_mean#f2}}, {{classification.json:binary|wrist_all|population|single_feature/subject_f1_min#f2}} |
 | binary | population | logistic regression | {{classification.json:binary|wrist_all|population|logreg/macro_f1#f3}} | {{classification.json:binary|wrist_all|population|logreg/balanced_acc#f3}} | {{classification.json:binary|wrist_all|population|logreg/auroc#f3}} | {{classification.json:binary|wrist_all|population|logreg/subject_f1_mean#f2}}, {{classification.json:binary|wrist_all|population|logreg/subject_f1_min#f2}} |
 | binary | population | gradient boosting | {{classification.json:binary|wrist_all|population|gbm/macro_f1#f3}} | {{classification.json:binary|wrist_all|population|gbm/balanced_acc#f3}} | {{classification.json:binary|wrist_all|population|gbm/auroc#f3}} | {{classification.json:binary|wrist_all|population|gbm/subject_f1_mean#f2}}, {{classification.json:binary|wrist_all|population|gbm/subject_f1_min#f2}} |
@@ -99,21 +116,39 @@ features only. Hyper-parameters fixed in advance, no tuning.
 | 3-class | personal | logistic regression | {{classification.json:three_class|wrist_all|personal|logreg/macro_f1#f3}} | {{classification.json:three_class|wrist_all|personal|logreg/balanced_acc#f3}} | - | {{classification.json:three_class|wrist_all|personal|logreg/subject_f1_mean#f2}}, {{classification.json:three_class|wrist_all|personal|logreg/subject_f1_min#f2}} |
 | 3-class | personal | gradient boosting | {{classification.json:three_class|wrist_all|personal|gbm/macro_f1#f3}} | {{classification.json:three_class|wrist_all|personal|gbm/balanced_acc#f3}} | - | {{classification.json:three_class|wrist_all|personal|gbm/subject_f1_mean#f2}}, {{classification.json:three_class|wrist_all|personal|gbm/subject_f1_min#f2}} |
 
-- **A personal baseline matters most for simple models.** The best single training-set
-  feature (mostly raw PPG heart rate) barely beats the majority class across people, but after
-  subtracting each person's 5-min calibration mean it reaches a macro-F1 of
-  {{classification.json:binary|wrist_all|personal|single_feature/macro_f1#f3}}.
-- **Signal quality is a shortcut.** PPG coverage is among the most separating features, because
-  talking and gesturing during the stress task break the pulse signal. Dropping the coverage
-  and motion features ("physiology only") leaves binary personal gradient boosting at
-  {{classification.json:binary|physio_only|personal|gbm/macro_f1#f3}}, but lowers population
-  3-class logistic regression from
-  {{classification.json:three_class|wrist_all|population|logreg/macro_f1#f3}} to
-  {{classification.json:three_class|physio_only|population|logreg/macro_f1#f3}}.
+- **Losing the pulse signal predicts the stress task as well as the population models do.**
+  Talking and gesturing during the task probably break the pulse signal: the wrist HR is missing in
+  {{classification.json:_signal_loss/lost_share/stress#pct0}}% of the stress windows and
+  {{classification.json:_signal_loss/lost_share/baseline#pct0}}% of the baseline windows evaluated here. Calling
+  every window without a wrist HR "stress", with nothing fitted, gives macro-F1
+  {{classification.json:_signal_loss/rule/macro_f1#f3}}. Gain of gradient boosting over that rule, resampling
+  subjects: population {{classification.json:_signal_loss/gain_over_rule/population|gbm/diff#sf2}} (95% CI {{classification.json:_signal_loss/gain_over_rule/population|gbm/ci_low#sf2}} to {{classification.json:_signal_loss/gain_over_rule/population|gbm/ci_high#sf2}}),
+  personal {{classification.json:_signal_loss/gain_over_rule/personal|gbm/diff#sf2}} (95% CI {{classification.json:_signal_loss/gain_over_rule/personal|gbm/ci_low#sf2}} to {{classification.json:_signal_loss/gain_over_rule/personal|gbm/ci_high#sf2}}).
+  Both intervals include zero, and so do those for logistic regression.
+- **Dropping the coverage and motion columns does not remove the shortcut**, because the pulse
+  features are themselves missing when the signal is lost: that "physiology only" set still
+  scores {{classification.json:binary|physio_only|personal|gbm/macro_f1#f3}} (binary, personal,
+  gradient boosting). The clean test uses no pulse or motion input at all: skin conductance
+  and temperature alone give {{classification.json:binary|eda_temp|personal|gbm/macro_f1#f3}} in
+  the same setting ({{classification.json:binary|eda_temp|population|gbm/macro_f1#f3}} without the
+  personal baseline), so a similar score can be reached without the shortcut. Skin conductance
+  alone gives {{classification.json:binary|eda|personal|gbm/macro_f1#f3}}.
+- **The clock alone does better than any model.** The baseline is always recorded first. Calling a
+  window "stress" when it starts later than a fixed time, with the time chosen on the other 14
+  subjects and no sensor used, gives macro-F1 {{classification.json:_clock_rule/macro_f1#f3}}. The models do not see
+  the clock, but skin conductance and temperature can drift over a session, so they may partly read
+  time. This dataset cannot tell the two apart.
+- **A 5-min personal baseline helps gradient boosting, but the interval only just excludes
+  zero**: +{{classification.json:_signal_loss/gain_personal_over_population/gbm/diff#f3}} (95% CI {{classification.json:_signal_loss/gain_personal_over_population/gbm/ci_low#f3}} to {{classification.json:_signal_loss/gain_personal_over_population/gbm/ci_high#f3}})
+  in macro-F1; for logistic regression
+  {{classification.json:_signal_loss/gain_personal_over_population/logreg/diff#sf2}} (95% CI {{classification.json:_signal_loss/gain_personal_over_population/logreg/ci_low#sf2}} to {{classification.json:_signal_loss/gain_personal_over_population/logreg/ci_high#sf2}}).
+- **"Best single feature" is a weak baseline.** The feature is chosen on windows where it exists,
+  so across people it is mostly wrist HR, which is missing in most stress windows; its balanced
+  accuracy is no better than the majority class. The signal-loss rule is the fair comparison.
 - **Some people are not separable.** The worst held-out subject for binary personal gradient
   boosting is {{classification.json:binary|wrist_all|personal|gbm/subject_f1_min_id#s}}
   (F1 {{classification.json:binary|wrist_all|personal|gbm/subject_f1_min#f2}}). The dataset
-  readmes note that some subjects did not find the stress test stressful.
+  readme for this subject gives no reason.
 - **Window-level random splits would overstate everything.** The same gradient-boosting model
   scored macro-F1 {{classification.json:_leakage_demo/binary/random_kfold_macro_f1#f3}} with a
   shuffled 5-fold split over overlapping windows, against
@@ -193,8 +228,8 @@ with the same seeds; the first run's records are kept in
 ## Reproduce
 
 ```bash
-pip install -r requirements.txt
-python scripts/fetch_wesad.py          # ~2.2 GB into $WESAD_DIR (default D:/wesad-data), never into the repo
+pip install -r requirements.txt        # Python 3.11 (the pinned numpy has no wheels for 3.12+)
+python scripts/fetch_wesad.py          # ~2.2 GB into $WESAD_DIR (default ~/wesad-data), never into the repo
 python scripts/select_ppg_config.py    # detector choice on S2, S3 only
 python run_all.py --features           # features for all windows, then agreement, models, figures, README
 ollama serve &                         # optional: local models for the insight layer
@@ -212,11 +247,14 @@ tests and the mutation check ({{mutation_report.json:n_caught#d0}} of
 
 - **Data:** WESAD (Schmidt et al., ICMI 2018). The owners allow scientific, non-commercial use
   with credit; it is not CC BY. Only derived numbers and figures are published here; see
-  [DATA_SOURCES.md](DATA_SOURCES.md). Code: MIT.
+  [DATA_SOURCES.md](DATA_SOURCES.md). Code: MIT, see also
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Small, lab-only sample:** 15 young adults, one session each, a scripted lab protocol
   (seated baseline, public-speaking stress test, funny video clips). Free-living stress is less
   frequent, less intense and mixed with exercise, so these scores will not transfer as they are.
-- **Device:** Empatica E4, a research wristband. A consumer device such as an Actxa tracker has
+  The baseline is always recorded first, so time in session (drift of skin temperature and
+  conductance, posture) is mixed up with the stress label.
+- **Device:** Empatica E4, a research wristband. A consumer tracker has
   different optics, sampling and on-device processing; the numbers here say nothing about it.
 - **Reference:** chest ECG processed with this repo's own R-peak detector (validated on
   synthetic signals, not against annotated beats).

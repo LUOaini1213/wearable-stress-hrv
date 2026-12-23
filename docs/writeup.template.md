@@ -4,7 +4,7 @@ author: "Wenjie Luo (independent personal project)"
 date: "November 2026"
 ---
 
-*Not medical advice and not a medical device. Not affiliated with Actxa, Empatica or the WESAD
+*Not medical advice and not a medical device. Not affiliated with Empatica or the WESAD
 authors. Every result number in this write-up is filled from the repository's `results/` files
 and checked by `tests/test_readme_numbers.py`.*
 
@@ -25,7 +25,10 @@ baseline to {{agreement.json:all/by_condition/stress/ppg_valid_rate#pct0}}% duri
 stress task. Baseline-vs-stress detection reaches a macro-F1 of
 {{classification.json:binary|wrist_all|population|gbm/macro_f1#f3}} on unseen subjects and
 {{classification.json:binary|wrist_all|personal|gbm/macro_f1#f3}} with a 5-minute personal
-baseline. In the language-model layer, {{llm_eval.json:total/shown_violations#d0}} of
+baseline, but a rule that calls every window without a valid wrist heart rate "stress" reaches
+{{classification.json:_signal_loss/rule/macro_f1#f3}}, and with 15 subjects no all-feature model is reliably better
+than that rule; because the baseline always comes first, a rule that sees only the recording clock
+reaches {{classification.json:_clock_rule/macro_f1#f3}}, so the scores do not separate stress from time in the session. In the language-model layer, {{llm_eval.json:total/shown_violations#d0}} of
 {{llm_eval.json:total/n#d0}} texts shown to the user failed a check;
 {{llm_eval.json:total/fallback#d0}} model outputs were replaced by a template after failing
 the checks and their retries.
@@ -148,7 +151,7 @@ disagreement for every metric. Per-subject HR MAE ranged from
 
 Motion gates trade error for coverage: reporting only still windows gives an HR MAE of
 {{agreement.json:gates/0/mae_gated#f2}} bpm on {{agreement.json:gates/0/kept_frac#pct0}}% of
-windows; a 0.10 gate gives {{agreement.json:gates/1/mae_gated#f2}} bpm on
+the windows where wrist and ECG are both valid; a 0.10 gate gives {{agreement.json:gates/1/mae_gated#f2}} bpm on
 {{agreement.json:gates/1/kept_frac#pct0}}%; a 0.30 gate gives
 {{agreement.json:gates/2/mae_gated#f2}} bpm on {{agreement.json:gates/2/kept_frac#pct0}}%.
 
@@ -164,12 +167,12 @@ Binary task: {{classification.json:_counts/binary/n_windows#d0}} windows
 
 Macro-F1 by feature set (logistic regression / gradient boosting):
 
-| Task | Setting | PPG only | EDA only | All wrist | Physiology only (no coverage, no motion) |
-|---|---|---|---|---|---|
-| binary | population | {{classification.json:binary|ppg|population|logreg/macro_f1#f3}} / {{classification.json:binary|ppg|population|gbm/macro_f1#f3}} | {{classification.json:binary|eda|population|logreg/macro_f1#f3}} / {{classification.json:binary|eda|population|gbm/macro_f1#f3}} | {{classification.json:binary|wrist_all|population|logreg/macro_f1#f3}} / {{classification.json:binary|wrist_all|population|gbm/macro_f1#f3}} | {{classification.json:binary|physio_only|population|logreg/macro_f1#f3}} / {{classification.json:binary|physio_only|population|gbm/macro_f1#f3}} |
-| binary | personal | {{classification.json:binary|ppg|personal|logreg/macro_f1#f3}} / {{classification.json:binary|ppg|personal|gbm/macro_f1#f3}} | {{classification.json:binary|eda|personal|logreg/macro_f1#f3}} / {{classification.json:binary|eda|personal|gbm/macro_f1#f3}} | {{classification.json:binary|wrist_all|personal|logreg/macro_f1#f3}} / {{classification.json:binary|wrist_all|personal|gbm/macro_f1#f3}} | {{classification.json:binary|physio_only|personal|logreg/macro_f1#f3}} / {{classification.json:binary|physio_only|personal|gbm/macro_f1#f3}} |
-| 3-class | population | {{classification.json:three_class|ppg|population|logreg/macro_f1#f3}} / {{classification.json:three_class|ppg|population|gbm/macro_f1#f3}} | {{classification.json:three_class|eda|population|logreg/macro_f1#f3}} / {{classification.json:three_class|eda|population|gbm/macro_f1#f3}} | {{classification.json:three_class|wrist_all|population|logreg/macro_f1#f3}} / {{classification.json:three_class|wrist_all|population|gbm/macro_f1#f3}} | {{classification.json:three_class|physio_only|population|logreg/macro_f1#f3}} / {{classification.json:three_class|physio_only|population|gbm/macro_f1#f3}} |
-| 3-class | personal | {{classification.json:three_class|ppg|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|ppg|personal|gbm/macro_f1#f3}} | {{classification.json:three_class|eda|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|eda|personal|gbm/macro_f1#f3}} | {{classification.json:three_class|wrist_all|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|wrist_all|personal|gbm/macro_f1#f3}} | {{classification.json:three_class|physio_only|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|physio_only|personal|gbm/macro_f1#f3}} |
+| Task | Setting | PPG only | EDA only | EDA and temperature | All wrist | No coverage or motion columns |
+|---|---|---|---|---|---|---|
+| binary | population | {{classification.json:binary|ppg|population|logreg/macro_f1#f3}} / {{classification.json:binary|ppg|population|gbm/macro_f1#f3}} | {{classification.json:binary|eda|population|logreg/macro_f1#f3}} / {{classification.json:binary|eda|population|gbm/macro_f1#f3}} | {{classification.json:binary|eda_temp|population|logreg/macro_f1#f3}} / {{classification.json:binary|eda_temp|population|gbm/macro_f1#f3}} | {{classification.json:binary|wrist_all|population|logreg/macro_f1#f3}} / {{classification.json:binary|wrist_all|population|gbm/macro_f1#f3}} | {{classification.json:binary|physio_only|population|logreg/macro_f1#f3}} / {{classification.json:binary|physio_only|population|gbm/macro_f1#f3}} |
+| binary | personal | {{classification.json:binary|ppg|personal|logreg/macro_f1#f3}} / {{classification.json:binary|ppg|personal|gbm/macro_f1#f3}} | {{classification.json:binary|eda|personal|logreg/macro_f1#f3}} / {{classification.json:binary|eda|personal|gbm/macro_f1#f3}} | {{classification.json:binary|eda_temp|personal|logreg/macro_f1#f3}} / {{classification.json:binary|eda_temp|personal|gbm/macro_f1#f3}} | {{classification.json:binary|wrist_all|personal|logreg/macro_f1#f3}} / {{classification.json:binary|wrist_all|personal|gbm/macro_f1#f3}} | {{classification.json:binary|physio_only|personal|logreg/macro_f1#f3}} / {{classification.json:binary|physio_only|personal|gbm/macro_f1#f3}} |
+| 3-class | population | {{classification.json:three_class|ppg|population|logreg/macro_f1#f3}} / {{classification.json:three_class|ppg|population|gbm/macro_f1#f3}} | {{classification.json:three_class|eda|population|logreg/macro_f1#f3}} / {{classification.json:three_class|eda|population|gbm/macro_f1#f3}} | {{classification.json:three_class|eda_temp|population|logreg/macro_f1#f3}} / {{classification.json:three_class|eda_temp|population|gbm/macro_f1#f3}} | {{classification.json:three_class|wrist_all|population|logreg/macro_f1#f3}} / {{classification.json:three_class|wrist_all|population|gbm/macro_f1#f3}} | {{classification.json:three_class|physio_only|population|logreg/macro_f1#f3}} / {{classification.json:three_class|physio_only|population|gbm/macro_f1#f3}} |
+| 3-class | personal | {{classification.json:three_class|ppg|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|ppg|personal|gbm/macro_f1#f3}} | {{classification.json:three_class|eda|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|eda|personal|gbm/macro_f1#f3}} | {{classification.json:three_class|eda_temp|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|eda_temp|personal|gbm/macro_f1#f3}} | {{classification.json:three_class|wrist_all|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|wrist_all|personal|gbm/macro_f1#f3}} | {{classification.json:three_class|physio_only|personal|logreg/macro_f1#f3}} / {{classification.json:three_class|physio_only|personal|gbm/macro_f1#f3}} |
 
 Baselines (all wrist features): majority class
 {{classification.json:binary|wrist_all|population|majority/macro_f1#f3}} (binary) and
@@ -177,7 +180,33 @@ Baselines (all wrist features): majority class
 single feature {{classification.json:binary|wrist_all|population|single_feature/macro_f1#f3}}
 (population) and {{classification.json:binary|wrist_all|personal|single_feature/macro_f1#f3}}
 (personal) for binary. In the population 3-class setting, PPG coverage was the single best
-feature in every fold: the signal-quality shortcut discussed in the README.
+feature in every fold. The single-feature choice scores each feature only on windows where it
+exists, which favours wrist HR although it is missing in most stress windows.
+
+**Signal-loss shortcut.** In the evaluated binary windows the wrist HR is missing in
+{{classification.json:_signal_loss/lost_share/stress#pct0}}% of stress and
+{{classification.json:_signal_loss/lost_share/baseline#pct0}}% of baseline windows. The rule "no valid wrist HR
+= stress" needs no fitting and scores macro-F1 {{classification.json:_signal_loss/rule/macro_f1#f3}} (balanced
+accuracy {{classification.json:_signal_loss/rule/balanced_acc#f3}}). It was added after
+seeing the validity rates per condition, as a check on the models and not as a proposed detector.
+Difference in pooled macro-F1, model minus rule, with a 95% bootstrap interval over subjects:
+
+| Setting | Logistic regression | Gradient boosting |
+|---|---|---|
+| population | {{classification.json:_signal_loss/gain_over_rule/population|logreg/diff#sf2}} (95% CI {{classification.json:_signal_loss/gain_over_rule/population|logreg/ci_low#sf2}} to {{classification.json:_signal_loss/gain_over_rule/population|logreg/ci_high#sf2}}) | {{classification.json:_signal_loss/gain_over_rule/population|gbm/diff#sf2}} (95% CI {{classification.json:_signal_loss/gain_over_rule/population|gbm/ci_low#sf2}} to {{classification.json:_signal_loss/gain_over_rule/population|gbm/ci_high#sf2}}) |
+| personal | {{classification.json:_signal_loss/gain_over_rule/personal|logreg/diff#sf2}} (95% CI {{classification.json:_signal_loss/gain_over_rule/personal|logreg/ci_low#sf2}} to {{classification.json:_signal_loss/gain_over_rule/personal|logreg/ci_high#sf2}}) | {{classification.json:_signal_loss/gain_over_rule/personal|gbm/diff#sf2}} (95% CI {{classification.json:_signal_loss/gain_over_rule/personal|gbm/ci_low#sf2}} to {{classification.json:_signal_loss/gain_over_rule/personal|gbm/ci_high#sf2}}) |
+
+All four intervals include zero. Removing the coverage and motion columns does not remove this
+shortcut, because the pulse features are missing exactly when the coverage rule fails; only the
+EDA and EDA-and-temperature columns are free of it. The EDA-and-temperature column shows that a
+similar personal score can be reached without the shortcut.
+
+**Clock rule.** The baseline is always recorded first. A rule that calls a window stress when it
+starts later than a fixed time into the recording, with the time chosen on the other 14 subjects and
+no sensor used, scores macro-F1 {{classification.json:_clock_rule/macro_f1#f3}} (balanced accuracy
+{{classification.json:_clock_rule/balanced_acc#f3}}), higher than any model. The models are not given the clock, but skin
+conductance and temperature can drift over a session, so they may partly read time. WESAD cannot tell
+the two apart. This rule was also added after the models were run.
 
 Per held-out subject, binary, all wrist features, macro-F1:
 
@@ -265,15 +294,15 @@ and the run repeated with the same seeds.
   each condition is one contiguous block, so a model may also learn time-in-session and posture
   cues. Free-living stress is rarer, weaker and confounded with exercise, heat, caffeine and
   talking; these scores are best read as an upper bound for that setting.
-- **Device.** The Empatica E4 is a research wristband; consumer trackers (for example Actxa
-  devices) differ in optics, sampling, firmware filtering and fit. Nothing here measures them.
+- **Device.** The Empatica E4 is a research wristband; consumer trackers
+  differ in optics, sampling, firmware filtering and fit. Nothing here measures them.
 - **Reference.** ECG beats come from this repository's own detector, verified on synthetic ECG
   and by plausibility, not against cardiologist-annotated beats. The PPG configuration was
   chosen on two subjects that remain in the overall numbers; held-out-only numbers are given.
 - **HRV windows.** 120-s windows meet the usual minimum for LF power but are short; wrist RMSSD
   is biased upward and should not be shown to users without correction and validation.
 - **Statistics.** 15 folds give wide uncertainty; per-subject F1 rests on a few dozen windows
-  each, and no confidence intervals are reported for the classification metrics.
+  each, and intervals are reported only for the differences from the signal-loss rule.
 - **Language model.** The checks only guarantee that numbers trace back to computed facts and
   that listed medical phrasings are absent. They do not attribute a number to the right metric
   (one known miss in the test set, {{llm_review.json:counts/by_type/misattributed_number#d0}} cases in the live review), cannot catch unsupported

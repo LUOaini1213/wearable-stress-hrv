@@ -2,10 +2,25 @@
 
 Wrist-sensor processing, reference validation and stress detection on the public **WESAD**
 dataset (15 subjects, Empatica E4 wrist device + RespiBAN chest ECG), plus a small
-**local-LLM wellness-insight layer** whose every sentence passes deterministic guardrails.
+**local-LLM wellness-insight layer** behind deterministic number and medical-claim checks.
 
-> **What this is.** An independent personal portfolio project (November 2026), built with an AI
-> coding assistant and checked by running it. Not affiliated with Actxa, Empatica or the WESAD
+**What was found**
+
+- Wrist heart rate differs from the ECG by 1.56 bpm on average
+  (MAE) when it is valid, but it is valid in only 19% of
+  stress-task windows. Wrist RMSSD reads 25.5 ms too high.
+- Baseline vs stress on unseen subjects: macro-F1 0.867, or
+  0.937 with a 5-min personal baseline. **A rule that only asks "was
+  the pulse signal lost?" scores 0.876**, and with 15 subjects
+  no all-feature model is reliably better than it.
+- All 46 short texts from the language-model layer passed every
+  check, yet 22 still had a problem when read by hand.
+- Main limits: 15 young adults, one lab session each, and the baseline always comes first. A rule
+  that only looks at the recording clock scores 0.983, so none of these scores
+  separate stress from time in the session.
+
+> **What this is.** An independent personal project (November 2026), built with an AI
+> coding assistant and checked by running it. Not affiliated with Empatica or the WESAD
 > authors. **Not a medical device and not medical advice**: nothing here diagnoses anything.
 > Every result number in this README is a placeholder filled from `results/` by `run_all.py`;
 > `tests/test_readme_numbers.py` re-reads this file and checks each number against those files,
@@ -72,7 +87,7 @@ talking) the wrist gave a valid HR in only
 HR error there was 3.41 bpm. A simple motion gate
 (report only windows with motion share up to 0.10) lowers the HR MAE from
 1.56 to 1.01 bpm but keeps
-only 64% of the windows.
+only 64% of the windows that had a valid wrist HR.
 
 ![Agreement by motion](figures/agreement_by_motion.png)
 
@@ -87,6 +102,8 @@ features only. Hyper-parameters fixed in advance, no tuning.
 | Task | Features | Model | Macro-F1 | Balanced acc. | AUROC | Per-subject F1 (mean, worst) |
 |---|---|---|---|---|---|---|
 | binary | - | majority class | 0.367 | 0.500 | - | - |
+| binary | - | rule: no valid wrist HR = stress | 0.876 | 0.872 | - | 0.87, 0.50 |
+| binary | - | rule: late in the recording = stress | 0.983 | 0.985 | - | 0.98, 0.74 |
 | binary | population | best single feature | 0.457 | 0.475 | 0.652 | 0.42, 0.00 |
 | binary | population | logistic regression | 0.861 | 0.865 | 0.917 | 0.84, 0.30 |
 | binary | population | gradient boosting | 0.867 | 0.871 | 0.952 | 0.84, 0.31 |
@@ -99,21 +116,39 @@ features only. Hyper-parameters fixed in advance, no tuning.
 | 3-class | personal | logistic regression | 0.695 | 0.703 | - | 0.67, 0.35 |
 | 3-class | personal | gradient boosting | 0.790 | 0.785 | - | 0.74, 0.51 |
 
-- **A personal baseline matters most for simple models.** The best single training-set
-  feature (mostly raw PPG heart rate) barely beats the majority class across people, but after
-  subtracting each person's 5-min calibration mean it reaches a macro-F1 of
-  0.843.
-- **Signal quality is a shortcut.** PPG coverage is among the most separating features, because
-  talking and gesturing during the stress task break the pulse signal. Dropping the coverage
-  and motion features ("physiology only") leaves binary personal gradient boosting at
-  0.941, but lowers population
-  3-class logistic regression from
-  0.724 to
-  0.646.
+- **Losing the pulse signal predicts the stress task as well as the population models do.**
+  Talking and gesturing during the task probably break the pulse signal: the wrist HR is missing in
+  81% of the stress windows and
+  7% of the baseline windows evaluated here. Calling
+  every window without a wrist HR "stress", with nothing fitted, gives macro-F1
+  0.876. Gain of gradient boosting over that rule, resampling
+  subjects: population -0.01 (95% CI -0.06 to +0.03),
+  personal +0.06 (95% CI -0.02 to +0.15).
+  Both intervals include zero, and so do those for logistic regression.
+- **Dropping the coverage and motion columns does not remove the shortcut**, because the pulse
+  features are themselves missing when the signal is lost: that "physiology only" set still
+  scores 0.941 (binary, personal,
+  gradient boosting). The clean test uses no pulse or motion input at all: skin conductance
+  and temperature alone give 0.933 in
+  the same setting (0.916 without the
+  personal baseline), so a similar score can be reached without the shortcut. Skin conductance
+  alone gives 0.857.
+- **The clock alone does better than any model.** The baseline is always recorded first. Calling a
+  window "stress" when it starts later than a fixed time, with the time chosen on the other 14
+  subjects and no sensor used, gives macro-F1 0.983. The models do not see
+  the clock, but skin conductance and temperature can drift over a session, so they may partly read
+  time. This dataset cannot tell the two apart.
+- **A 5-min personal baseline helps gradient boosting, but the interval only just excludes
+  zero**: +0.070 (95% CI 0.005 to 0.158)
+  in macro-F1; for logistic regression
+  +0.06 (95% CI -0.01 to +0.13).
+- **"Best single feature" is a weak baseline.** The feature is chosen on windows where it exists,
+  so across people it is mostly wrist HR, which is missing in most stress windows; its balanced
+  accuracy is no better than the majority class. The signal-loss rule is the fair comparison.
 - **Some people are not separable.** The worst held-out subject for binary personal gradient
   boosting is S14
   (F1 0.37). The dataset
-  readmes note that some subjects did not find the stress test stressful.
+  readme for this subject gives no reason.
 - **Window-level random splits would overstate everything.** The same gradient-boosting model
   scored macro-F1 0.995 with a
   shuffled 5-fold split over overlapping windows, against
@@ -193,8 +228,8 @@ with the same seeds; the first run's records are kept in
 ## Reproduce
 
 ```bash
-pip install -r requirements.txt
-python scripts/fetch_wesad.py          # ~2.2 GB into $WESAD_DIR (default D:/wesad-data), never into the repo
+pip install -r requirements.txt        # Python 3.11 (the pinned numpy has no wheels for 3.12+)
+python scripts/fetch_wesad.py          # ~2.2 GB into $WESAD_DIR (default ~/wesad-data), never into the repo
 python scripts/select_ppg_config.py    # detector choice on S2, S3 only
 python run_all.py --features           # features for all windows, then agreement, models, figures, README
 ollama serve &                         # optional: local models for the insight layer
@@ -205,18 +240,21 @@ python scripts/mutation_test.py        # plants bugs one at a time; each must ma
 ```
 
 CI (GitHub Actions) runs the unit, leakage, guardrail, results-consistency and README-number
-tests and the mutation check (29 of
-29 planted bugs caught at the last local run).
+tests and the mutation check (32 of
+32 planted bugs caught at the last local run).
 
 ## Data, licence and limits
 
 - **Data:** WESAD (Schmidt et al., ICMI 2018). The owners allow scientific, non-commercial use
   with credit; it is not CC BY. Only derived numbers and figures are published here; see
-  [DATA_SOURCES.md](DATA_SOURCES.md). Code: MIT.
+  [DATA_SOURCES.md](DATA_SOURCES.md). Code: MIT, see also
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **Small, lab-only sample:** 15 young adults, one session each, a scripted lab protocol
   (seated baseline, public-speaking stress test, funny video clips). Free-living stress is less
   frequent, less intense and mixed with exercise, so these scores will not transfer as they are.
-- **Device:** Empatica E4, a research wristband. A consumer device such as an Actxa tracker has
+  The baseline is always recorded first, so time in session (drift of skin temperature and
+  conductance, posture) is mixed up with the stress label.
+- **Device:** Empatica E4, a research wristband. A consumer tracker has
   different optics, sampling and on-device processing; the numbers here say nothing about it.
 - **Reference:** chest ECG processed with this repo's own R-peak detector (validated on
   synthetic signals, not against annotated beats).

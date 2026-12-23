@@ -4,7 +4,7 @@ author: "Wenjie Luo (independent personal project)"
 date: "November 2026"
 ---
 
-*Not medical advice and not a medical device. Not affiliated with Actxa, Empatica or the WESAD
+*Not medical advice and not a medical device. Not affiliated with Empatica or the WESAD
 authors. Every result number in this write-up is filled from the repository's `results/` files
 and checked by `tests/test_readme_numbers.py`.*
 
@@ -25,7 +25,10 @@ baseline to 19% during the speaking
 stress task. Baseline-vs-stress detection reaches a macro-F1 of
 0.867 on unseen subjects and
 0.937 with a 5-minute personal
-baseline. In the language-model layer, 0 of
+baseline, but a rule that calls every window without a valid wrist heart rate "stress" reaches
+0.876, and with 15 subjects no all-feature model is reliably better
+than that rule; because the baseline always comes first, a rule that sees only the recording clock
+reaches 0.983, so the scores do not separate stress from time in the session. In the language-model layer, 0 of
 46 texts shown to the user failed a check;
 1 model outputs were replaced by a template after failing
 the checks and their retries.
@@ -148,7 +151,7 @@ disagreement for every metric. Per-subject HR MAE ranged from
 
 Motion gates trade error for coverage: reporting only still windows gives an HR MAE of
 0.52 bpm on 20% of
-windows; a 0.10 gate gives 1.01 bpm on
+the windows where wrist and ECG are both valid; a 0.10 gate gives 1.01 bpm on
 64%; a 0.30 gate gives
 1.51 bpm on 97%.
 
@@ -164,12 +167,12 @@ Binary task: 649 windows
 
 Macro-F1 by feature set (logistic regression / gradient boosting):
 
-| Task | Setting | PPG only | EDA only | All wrist | Physiology only (no coverage, no motion) |
-|---|---|---|---|---|---|
-| binary | population | 0.903 / 0.882 | 0.838 / 0.846 | 0.861 / 0.867 | 0.849 / 0.865 |
-| binary | personal | 0.884 / 0.897 | 0.884 / 0.857 | 0.917 / 0.937 | 0.925 / 0.941 |
-| 3-class | population | 0.579 / 0.609 | 0.555 / 0.540 | 0.724 / 0.699 | 0.646 / 0.648 |
-| 3-class | personal | 0.559 / 0.638 | 0.612 / 0.614 | 0.695 / 0.790 | 0.680 / 0.792 |
+| Task | Setting | PPG only | EDA only | EDA and temperature | All wrist | No coverage or motion columns |
+|---|---|---|---|---|---|---|
+| binary | population | 0.903 / 0.882 | 0.838 / 0.846 | 0.833 / 0.916 | 0.861 / 0.867 | 0.849 / 0.865 |
+| binary | personal | 0.884 / 0.897 | 0.884 / 0.857 | 0.905 / 0.933 | 0.917 / 0.937 | 0.925 / 0.941 |
+| 3-class | population | 0.579 / 0.609 | 0.555 / 0.540 | 0.644 / 0.671 | 0.724 / 0.699 | 0.646 / 0.648 |
+| 3-class | personal | 0.559 / 0.638 | 0.612 / 0.614 | 0.660 / 0.760 | 0.695 / 0.790 | 0.680 / 0.792 |
 
 Baselines (all wrist features): majority class
 0.367 (binary) and
@@ -177,7 +180,33 @@ Baselines (all wrist features): majority class
 single feature 0.457
 (population) and 0.843
 (personal) for binary. In the population 3-class setting, PPG coverage was the single best
-feature in every fold: the signal-quality shortcut discussed in the README.
+feature in every fold. The single-feature choice scores each feature only on windows where it
+exists, which favours wrist HR although it is missing in most stress windows.
+
+**Signal-loss shortcut.** In the evaluated binary windows the wrist HR is missing in
+81% of stress and
+7% of baseline windows. The rule "no valid wrist HR
+= stress" needs no fitting and scores macro-F1 0.876 (balanced
+accuracy 0.872). It was added after
+seeing the validity rates per condition, as a check on the models and not as a proposed detector.
+Difference in pooled macro-F1, model minus rule, with a 95% bootstrap interval over subjects:
+
+| Setting | Logistic regression | Gradient boosting |
+|---|---|---|
+| population | -0.02 (95% CI -0.09 to +0.06) | -0.01 (95% CI -0.06 to +0.03) |
+| personal | +0.04 (95% CI -0.03 to +0.12) | +0.06 (95% CI -0.02 to +0.15) |
+
+All four intervals include zero. Removing the coverage and motion columns does not remove this
+shortcut, because the pulse features are missing exactly when the coverage rule fails; only the
+EDA and EDA-and-temperature columns are free of it. The EDA-and-temperature column shows that a
+similar personal score can be reached without the shortcut.
+
+**Clock rule.** The baseline is always recorded first. A rule that calls a window stress when it
+starts later than a fixed time into the recording, with the time chosen on the other 14 subjects and
+no sensor used, scores macro-F1 0.983 (balanced accuracy
+0.985), higher than any model. The models are not given the clock, but skin
+conductance and temperature can drift over a session, so they may partly read time. WESAD cannot tell
+the two apart. This rule was also added after the models were run.
 
 Per held-out subject, binary, all wrist features, macro-F1:
 
@@ -265,15 +294,15 @@ and the run repeated with the same seeds.
   each condition is one contiguous block, so a model may also learn time-in-session and posture
   cues. Free-living stress is rarer, weaker and confounded with exercise, heat, caffeine and
   talking; these scores are best read as an upper bound for that setting.
-- **Device.** The Empatica E4 is a research wristband; consumer trackers (for example Actxa
-  devices) differ in optics, sampling, firmware filtering and fit. Nothing here measures them.
+- **Device.** The Empatica E4 is a research wristband; consumer trackers
+  differ in optics, sampling, firmware filtering and fit. Nothing here measures them.
 - **Reference.** ECG beats come from this repository's own detector, verified on synthetic ECG
   and by plausibility, not against cardiologist-annotated beats. The PPG configuration was
   chosen on two subjects that remain in the overall numbers; held-out-only numbers are given.
 - **HRV windows.** 120-s windows meet the usual minimum for LF power but are short; wrist RMSSD
   is biased upward and should not be shown to users without correction and validation.
 - **Statistics.** 15 folds give wide uncertainty; per-subject F1 rests on a few dozen windows
-  each, and no confidence intervals are reported for the classification metrics.
+  each, and intervals are reported only for the differences from the signal-loss rule.
 - **Language model.** The checks only guarantee that numbers trace back to computed facts and
   that listed medical phrasings are absent. They do not attribute a number to the right metric
   (one known miss in the test set, 9 cases in the live review), cannot catch unsupported
@@ -285,7 +314,7 @@ and the run repeated with the same seeds.
 Code, synthetic test data, CI configuration and every result file are in the repository (MIT
 licence for the code). The data are fetched by `scripts/fetch_wesad.py`; the pipeline is
 `run_all.py`. CI runs all tests on synthetic recordings plus a mutation check in which
-29 of 29 deliberately planted
+32 of 32 deliberately planted
 bugs each made at least one test fail.
 
 ## References

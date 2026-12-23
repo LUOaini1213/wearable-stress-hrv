@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -35,8 +36,11 @@ def main() -> None:
     if exe is None:
         sys.exit("no Chromium-based browser found")
     out = DOCS / "writeup.pdf"
-    subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    f"--print-to-pdf={out}", html.as_uri()], check=True, timeout=120)
+    # a separate profile, so that a browser that is already open does not swallow the print job
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                        f"--user-data-dir={profile}", f"--print-to-pdf={out}", html.as_uri()],
+                       check=True, timeout=120)
     html.unlink()
     css.unlink()
     print(out, out.stat().st_size)

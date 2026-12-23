@@ -65,8 +65,8 @@ def test_every_generated_number_matches_results(tpl, out):
         if kind.startswith("pct"):
             dec = int(kind[3])
             assert abs(float(shown) - 100 * raw) <= 0.5 * 10 ** -dec + 1e-9, (path, shown, raw)
-        elif kind in ("sf1", "sd0"):
-            dec = 1 if kind == "sf1" else 0
+        elif kind in ("sf1", "sf2", "sd0"):
+            dec = int(kind[2])
             assert shown[0] in "+-", path
             assert abs(float(shown) - raw) <= 0.5 * 10 ** -dec + 1e-9, (path, shown, raw)
         else:
