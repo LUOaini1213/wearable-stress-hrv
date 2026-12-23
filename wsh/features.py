@@ -24,6 +24,9 @@ FEATURE_GROUPS = {
     # conditions through posture and talking rather than physiology
     "physio_only": [f for f in WRIST_FEATURES if f not in ("ppg_coverage", "acc_sd_mean",
                                                             "motion_frac")],
+    # no pulse or motion input at all: the "physio_only" pulse features are NaN whenever the
+    # coverage rule fails, so they still tell a model that the pulse signal was lost
+    "eda_temp": [f for f in WRIST_FEATURES if f.startswith(("eda_", "temp_"))],
 }
 REF_KEYS = ["ecg_hr", "ecg_rmssd", "ecg_sdnn", "ecg_pnn50", "ecg_lnlfhf", "ecg_coverage"]
 

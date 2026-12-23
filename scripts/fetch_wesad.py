@@ -1,8 +1,9 @@
 """Download WESAD (about 2.2 GB) and extract only the synchronised pickles and readmes.
 
-    python scripts/fetch_wesad.py            # into $WESAD_DIR (default D:/wesad-data)
+    python scripts/fetch_wesad.py            # into $WESAD_DIR (default ~/wesad-data)
 
-Raw data never enters the repository. The zip's SHA-256 is written to results/provenance.json.
+Raw data never enters the repository. The zip's SHA-256 is recorded in results/provenance.json;
+a zip that does not match an existing record stops the script and leaves the record unchanged.
 Licence: the dataset owners allow use "for scientific, non-commercial purposes, provided that you
 give credit to the owners" (see DATA_SOURCES.md).
 """
@@ -41,6 +42,10 @@ def main() -> None:
         urllib.request.urlretrieve(C.WESAD_URL, tmp)
         tmp.rename(zpath)
     digest = sha256(zpath)
+    record = C.RESULTS / "provenance.json"
+    known = json.loads(record.read_text(encoding="utf-8")) if record.exists() else None
+    if known and known["zip_sha256"] != digest:
+        sys.exit(f"{zpath}: SHA-256 {digest} differs from the one in {record}; nothing extracted")
     extracted = []
     with zipfile.ZipFile(zpath) as z:
         for info in z.infolist():
@@ -60,8 +65,9 @@ def main() -> None:
             "n_files_extracted": len(extracted),
             "pickles": sorted(n for n in extracted if n.endswith(".pkl")),
             "fetched_utc": dt.datetime.utcnow().strftime("%Y-%m-%d")}
-    C.RESULTS.mkdir(exist_ok=True)
-    (C.RESULTS / "provenance.json").write_text(json.dumps(prov, indent=2), encoding="utf-8")
+    if known is None:
+        C.RESULTS.mkdir(exist_ok=True)
+        record.write_text(json.dumps(prov, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in prov.items() if k != "pickles"}, indent=2))
 
 

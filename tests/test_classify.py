@@ -2,7 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from wsh.classify import ece, reliability, run_loso, summarize, task_frame
+from wsh.classify import (ece, f1_gain_ci, reliability, run_loso, signal_loss_rule, summarize,
+                          task_frame)
 from wsh.features import FEATURE_GROUPS
 
 
@@ -51,6 +52,19 @@ def test_majority_baseline_predicts_prior(synth_windows):
     p = run_loso(df, FEATURE_GROUPS["wrist_all"], "majority", "three_class")
     assert p["pred"].nunique() == 1
     np.testing.assert_allclose(p[["p0", "p1", "p2"]].sum(axis=1), 1.0)
+
+
+def test_signal_loss_rule_and_gain_interval():
+    d = pd.DataFrame({"subject": np.repeat(["A", "B", "C"], 4), "t_start": np.tile(range(4), 3),
+                      "y": [0, 0, 1, 1] * 3, "ppg_hr": [70, 71, np.nan, np.nan] * 3})
+    r = signal_loss_rule(d)
+    assert summarize(r, "binary")["macro_f1"] == 1.0
+    assert f1_gain_ci(r, r, 50) == {"diff": 0.0, "ci_low": 0.0, "ci_high": 0.0}
+    worse = r.copy()
+    worse.loc[worse["subject"] == "A", "pred"] = 0         # only one subject differs
+    g = f1_gain_ci(r, worse, 500)
+    assert g["diff"] == pytest.approx(1 - (6 / 7 + 4 / 5) / 2)
+    assert g["ci_low"] == 0.0 and g["ci_high"] > g["diff"]
 
 
 def test_summarize_per_subject_metrics():

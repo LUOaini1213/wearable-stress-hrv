@@ -20,8 +20,8 @@ from sklearn.metrics import f1_score
 
 from wsh import config as C
 from wsh.agreement import agreement_tables, motion_bin, quality_gate
-from wsh.classify import (MODELS, TASKS, personalize, random_kfold, run_loso, summarize,
-                          task_frame)
+from wsh.classify import (MODELS, TASKS, f1_gain_ci, personalize, random_kfold, run_loso,
+                          signal_loss_rule, summarize, task_frame)
 from wsh.features import FEATURE_GROUPS, window_table
 from wsh.insights.evalset import run_evalset
 from wsh.insights.guardrails import check_all
@@ -88,6 +88,19 @@ def stage_classification(df: pd.DataFrame) -> dict:
                     print(key, round(summ[key]["macro_f1"], 3), flush=True)
     allp = pd.concat(preds, ignore_index=True)
     allp.to_csv(PRED, index=False, float_format="%.10g")
+    # is a model better than "pulse lost -> stress"?
+    d = task_frame(df, "binary")
+    rule = signal_loss_rule(d)
+    by_key = dict(tuple(allp.groupby("key")))
+    summ["_signal_loss"] = {
+        "rule": summarize(rule, "binary"),
+        "lost_share": {n: float(rule.loc[rule["y"] == k, "pred"].mean())
+                       for n, k in (("baseline", 0), ("stress", 1))},
+        "gain_over_rule": {f"{p}|{m}": f1_gain_ci(by_key[f"binary|wrist_all|{p}|{m}"], rule)
+                           for p in ("population", "personal") for m in ("logreg", "gbm")},
+        "gain_personal_over_population": {
+            m: f1_gain_ci(by_key[f"binary|wrist_all|personal|{m}"],
+                          by_key[f"binary|wrist_all|population|{m}"]) for m in ("logreg", "gbm")}}
     # leakage demonstration: window-level shuffled 5-fold vs LOSO, same model and features
     leak = {}
     for task in TASKS:

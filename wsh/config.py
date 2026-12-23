@@ -9,8 +9,8 @@ REPO = Path(__file__).resolve().parents[1]
 RESULTS = REPO / "results"
 FIGURES = REPO / "figures"
 
-# Raw data lives outside the repo (never committed). Default: D:/wesad-data, override with WESAD_DIR.
-DATA_ROOT = Path(os.environ.get("WESAD_DIR", "D:/wesad-data"))
+# Raw data lives outside the repo (never committed). Default: ~/wesad-data, override with WESAD_DIR.
+DATA_ROOT = Path(os.environ.get("WESAD_DIR", Path.home() / "wesad-data"))
 WESAD_URL = "https://uni-siegen.sciebo.de/s/HGdUkoNlW1Ub0Gx/download"
 
 # Subjects shipped in WESAD (S1 and S12 were discarded by the dataset authors: sensor malfunction).

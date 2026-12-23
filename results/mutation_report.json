@@ -1,6 +1,6 @@
 {
-  "n_mutants": 29,
-  "n_caught": 29,
+  "n_mutants": 31,
+  "n_caught": 31,
   "mutants": [
     {
       "file": "wsh/hrv.py",
@@ -150,6 +150,22 @@
       "status": "caught",
       "first_failures": [
         "FAILED tests/test_leakage.py::test_single_feature_choice_uses_training_rows_only"
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "signal-loss rule inverted",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_classify.py::test_signal_loss_rule_and_gain_interval - asse..."
+      ]
+    },
+    {
+      "file": "wsh/classify.py",
+      "why": "bootstrap draws one subject only",
+      "status": "caught",
+      "first_failures": [
+        "FAILED tests/test_classify.py::test_signal_loss_rule_and_gain_interval - asse..."
       ]
     },
     {

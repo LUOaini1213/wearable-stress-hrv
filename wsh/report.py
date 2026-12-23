@@ -2,7 +2,7 @@
 
 Placeholder syntax: {{file.json:slash/separated/path#fmt}}, e.g.
 {{agreement.json:all/overall/hr/mae#f1}} (keys may contain "|", ":" and ".").
-Formats: d0 f1 f2 f3 (fixed decimals), sf1 (signed, 1 decimal), pct0 pct1 (x100), s (string).
+Formats: d0 f1 f2 f3 (fixed decimals), sf1 sf2 (signed), pct0 pct1 (x100), s (string).
 A missing value renders as "n/a" (and fails the README tests).
 """
 from __future__ import annotations
@@ -43,8 +43,8 @@ def fmt(v, kind: str) -> str:
     v = float(v)
     if kind in ("d0", "f1", "f2", "f3"):
         return f"{v:.{int(kind[1])}f}"
-    if kind == "sf1":
-        return f"{v:+.1f}"
+    if kind in ("sf1", "sf2"):
+        return f"{v:+.{int(kind[2])}f}"
     if kind == "sd0":
         return f"{v:+.0f}"
     if kind in ("pct0", "pct1"):
